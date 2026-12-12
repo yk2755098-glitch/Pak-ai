@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#050811" />
+  <title>Najeeb AI</title>
+
+  <!-- Google Fonts: Inter for English & Noto Sans Urdu for clean mobile Urdu rendering -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Urdu:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-black: #050811;
+      --bg-surface: #0b1120;
+      --bg-card: #111a2e;
+      --blue-primary: #2563eb;
+      --blue-bright: #3b82f6;
+      --blue-glow: rgba(37, 99, 235, 0.35);
+      --border-blue: rgba(59, 130, 246, 0.22);
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100%;
+      background-color: var(--bg-black);
+      color: var(--text-main);
+      font-family: 'Inter', 'Noto Sans Urdu', sans-serif;
+      overflow: hidden;
+    }
+
+    /* App Container */
+    .app-container {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      height: 100dvh; /* Better support for mobile browser address bars */
+      max-width: 600px;
+      margin: 0 auto;
+      background: radial-gradient(circle at top right, #0f1c3f 0%, var(--bg-black) 45%);
+      border-left: 1px solid rgba(59, 130, 246, 0.08);
+      border-right: 1px solid rgba(59, 130, 246, 0.08);
+    }
+
+    /* Header */
+    .chat-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px;
+      background: rgba(11, 17, 32, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-blue);
+      z-index: 10;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .bot-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #1d4ed8, #0ea5e9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 16px var(--blue-glow);
+      flex-shrink: 0;
+    }
+
+    .bot-avatar svg {
+      width: 22px;
+      height: 22px;
+      color: #fff;
+    }
+
+    .brand-info h1 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+      color: #ffffff;
+    }
+
+    .status {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background-color: #38bdf8;
+      box-shadow: 0 0 8px #38bdf8;
+    }
+
+    /* Language Toggle Button */
+    .lang-toggle {
+      background: var(--bg-card);
+      border: 1px solid var(--border-blue);
+      color: #60a5fa;
+      padding: 7px 12px;
+      border-radius: 20px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .lang-toggle:active {
+      transform: scale(0.95);
+      background: rgba(37, 99, 235, 0.2);
+    }
+
+    /* Chat Messages Area */
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      scroll-behavior: smooth;
+    }
+
+    .chat-messages::-webkit-scrollbar {
+      width: 4px;
+    }
+    .chat-messages::-webkit-scrollbar-thumb {
+      background: rgba(59, 130, 246, 0.3);
+      border-radius: 4px;
+    }
+
+    /* Message Bubbles */
+    .message {
+      max-width: 84%;
+      padding: 12px 15px;
+      border-radius: 16px;
+      font-size: 0.95rem;
+      line-height: 1.6;
+      word-wrap: break-word;
+      animation: fadeIn 0.22s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .message.bot {
+      align-self: flex-start;
+      background: var(--bg-card);
+      border: 1px solid var(--border-blue);
+      border-bottom-left-radius: 4px;
+      color: var(--text-main);
+    }
+
+    .message.user {
+      align-self: flex-end;
+      background: linear-gradient(135deg, #1d4ed8, #2563eb);
+      color: #ffffff;
+      border-bottom-right-radius: 4px;
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.3);
+    }
+
+    .message.urdu-text {
+      font-family: 'Noto Sans Urdu', sans-serif;
+      line-height: 1.9;
+      text-align: right;
+    }
+
+    .timestamp {
+      display: block;
+      font-size: 0.68rem;
+      opacity: 0.65;
+      margin-top: 5px;
+      font-family: 'Inter', sans-serif;
+    }
+
+    /* Typing Indicator */
+    .typing-indicator {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 14px 18px;
+      width: fit-content;
+    }
+
+    .typing-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background-color: #60a5fa;
+      animation: bounce 1.3s infinite ease-in-out;
+    }
+
+    .typing-dot:nth-child(2) { animation-delay: 0.15s; }
+    .typing-dot:nth-child(3) { animation-delay: 0.3s; }
+
+    @keyframes bounce {
+      0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
+      40% { transform: scale(1); opacity: 1; }
+    }
+
+    /* Quick Suggestions */
+    .suggestions {
+      display: flex;
+      gap: 8px;
+      padding: 8px 16px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      background: linear-gradient(to top, rgba(5, 8, 17, 0.95), transparent);
+    }
+
+    .suggestions::-webkit-scrollbar {
+      display: none;
+    }
+
+    .chip {
+      flex-shrink: 0;
+      background: rgba(17, 26, 46, 0.9);
+      border: 1px solid var(--border-blue);
+      color: #93c5fd;
+      padding: 7px 13px;
+      border-radius: 18px;
+      font-size: 0.8rem;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .chip:active {
+      background: rgba(37, 99, 235, 0.3);
+    }
+
+    /* Input Bar */
+    .input-area {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      padding-bottom: max(12px, env(safe-area-inset-bottom));
+      background: rgba(11, 17, 32, 0.96);
+      border-top: 1px solid var(--border-blue);
+    }
+
+    .input-wrapper {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      background: var(--bg-black);
+      border: 1px solid var(--border-blue);
+      border-radius: 24px;
+      padding: 4px 14px;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .input-wrapper:focus-within {
+      border-color: var(--blue-bright);
+      box-shadow: 0 0 12px rgba(59, 130, 246, 0.25);
+    }
+
+    #userInput {
+      width: 100%;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: #ffffff;
+      font-size: 0.95rem;
+      font-family: inherit;
+      padding: 9px 0;
+    }
+
+    #userInput::placeholder {
+      color: var(--text-muted);
+    }
+
+    .send-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: none;
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      box-shadow: 0 0 14px var(--blue-glow);
+      transition: transform 0.15s ease, opacity 0.2s;
+    }
+
+    .send-btn:active {
+      transform: scale(0.92);
+    }
+
+    .send-btn svg {
+      width: 20px;
+      height: 20px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- Header -->
+    <header class="chat-header">
+      <div class="brand">
+        <div class="bot-avatar" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2a2 2 0 0 1 2 2c0 .74-.4 1.39-1 1.73V7h1a7 7 0 0 1 7 7h1a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-1v1a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-1H2a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1h1a7 7 0 0 1 7-7h1V5.73c-.6-.34-1-.99-1-1.73a2 2 0 0 1 2-2z"/>
+            <circle cx="8.5" cy="14.5" r="1.5"/>
+            <circle cx="15.5" cy="14.5" r="1.5"/>
+          </svg>
+        </div>
+        <div class="brand-info">
+          <h1 id="brandName">Najeeb AI</h1>
+          <div class="status">
+            <span class="status-dot"></span>
+            <span id="statusText">Online • Urdu & English</span>
+          </div>
+        </div>
+      </div>
+
+      <button class="lang-toggle" id="langToggle" type="button">اردو</button>
+    </header>
+
+    <!-- Chat Area -->
+    <main class="chat-messages" id="chatMessages"></main>
+
+    <!-- Quick Suggestion Chips -->
+    <div class="suggestions" id="suggestionsBar"></div>
+
+    <!-- Input Area -->
+    <form class="input-area" id="chatForm">
+      <div class="input-wrapper">
+        <input
+          type="text"
+          id="userInput"
+          placeholder="Message Najeeb AI..."
+          autocomplete="off"
+          dir="auto"
+        />
+      </div>
+      <button type="submit" class="send-btn" aria-label="Send message">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="22" y1="2" x2="11" y2="13"></line>
+          <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+        </svg>
+      </button>
+    </form>
+  </div>
+
+  <script>
+    const chatMessages = document.getElementById('chatMessages');
+    const chatForm = document.getElementById('chatForm');
+    const userInput = document.getElementById('userInput');
+    const langToggle = document.getElementById('langToggle');
+    const brandName = document.getElementById('brandName');
+    const statusText = document.getElementById('statusText');
+    const suggestionsBar = document.getElementById('suggestionsBar');
+
+    let currentLang = 'en'; // 'en' or 'ur'
+
+    const uiText = {
+      en: {
+        brand: 'Najeeb AI',
+        status: 'Online • Urdu & English',
+        toggleBtn: 'اردو',
+        placeholder: 'Type your message in English or Urdu...',
+        welcome: 'Hello! I am Najeeb AI. You can chat with me in English or اردو. How can I help you today?',
+        suggestions: ['Salam! How are you?', 'Who are you?', 'آپ کیا کر سکتے ہیں؟', 'Tell me a fun fact']
+      },
+      ur: {
+        brand: 'نجیب اے آئی',
+        status: 'آن لائن • اردو اور انگریزی',
+        toggleBtn: 'English',
+        placeholder: 'اردو یا انگریزی میں اپنا پیغام لکھیں...',
+        welcome: 'السلام علیکم! میں نجیب اے آئی ہوں۔ آپ مجھ سے اردو یا انگریزی میں بات کر سکتے ہیں۔ میں آپ کی کیا مدد کر سکتا ہوں؟',
+        suggestions: ['السلام علیکم، کیسے ہیں؟', 'آپ کون ہیں؟', 'آج کی تاریخ کیا ہے؟', 'ایک دلچسپ بات بتائیں']
+      }
+    };
+
+    // Detect if text contains Urdu/Arabic characters
+    function isUrduText(text) {
+      return /[\u0600-\u06FF]/.test(text);
+    }
+
+    function getCurrentTime() {
+      return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function appendMessage(text, sender) {
+      const msgDiv = document.createElement('div');
+      const urdu = isUrduText(text);
+      msgDiv.className = `message ${sender} ${urdu ? 'urdu-text' : ''}`;
+      msgDiv.setAttribute('dir', urdu ? 'rtl' : 'ltr');
+
+      const textNode = document.createElement('div');
+      textNode.textContent = text;
+
+      const timeSpan = document.createElement('span');
+      timeSpan.className = 'timestamp';
+      timeSpan.textContent = getCurrentTime();
+
+      msgDiv.appendChild(textNode);
+      msgDiv.appendChild(timeSpan);
+      chatMessages.appendChild(msgDiv);
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    function showTypingIndicator() {
+      const typingDiv = document.createElement('div');
+      typingDiv.id = 'typingIndicator';
+      typingDiv.className = 'message bot typing-indicator';
+      typingDiv.innerHTML = '<div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div>';
+      chatMessages.appendChild(typingDiv);
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    function removeTypingIndicator() {
+      const indicator = document.getElementById('typingIndicator');
+      if (indicator) indicator.remove();
+    }
+
+    function renderSuggestions() {
+      suggestionsBar.innerHTML = '';
+      uiText[currentLang].suggestions.forEach((text) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'chip';
+        if (isUrduText(text)) {
+          btn.style.fontFamily = "'Noto Sans Urdu', sans-serif";
+          btn.setAttribute('dir', 'rtl');
+        }
+        btn.textContent = text;
+        btn.onclick = () => handleSendMessage(text);
+        suggestionsBar.appendChild(btn);
+      });
+    }
+
+    function applyLanguageUI() {
+      const t = uiText[currentLang];
+      brandName.textContent = t.brand;
+      statusText.textContent = t.status;
+      langToggle.textContent = t.toggleBtn;
+      userInput.placeholder = t.placeholder;
+      userInput.dir = currentLang === 'ur' ? 'rtl' : 'auto';
+      renderSuggestions();
+    }
+
+    // Built-in bilingual responder (Replace with fetch() to Gemini/OpenAI API for live AI)
+    async function getBotResponse(input) {
+      const lower = input.toLowerCase();
+      const inputIsUrdu = isUrduText(input) || currentLang === 'ur';
+
+      // Urdu responses
+      if (inputIsUrdu) {
+        if (input.includes('سلام') || lower.includes('salam') || input.includes('ہیلو')) {
+          return 'وعلیکم السلام! میں بالکل ٹھیک ہوں، شکریہ۔ بتائیے آج میں آپ کی کیا مدد کر سکتا ہوں؟';
+        }
+        if (input.includes('کون') || input.includes('نام') || input.includes('تعرف')) {
+          return 'میں نجیب اے آئی (Najeeb AI) ہوں — ایک تیز اور موبائل فرینڈلی اے آئی چیٹ بوٹ جو اردو اور انگریزی دونوں زبانوں میں آپ کی مدد کے لیے تیار کیا گیا ہے۔';
+        }
+        if (input.includes('کیا کر سکتے') || input.includes('مدد')) {
+          return 'میں آپ کے سوالات کے جوابات دے سکتا ہوں، اردو اور انگریزی میں گفتگو کر سکتا ہوں، اور معلومات فراہم کر سکتا ہوں۔ آپ اسے حقیقی AI API سے بھی جوڑ سکتے ہیں۔';
+        }
+        if (input.includes('تاریخ') || input.includes('وقت') || input.includes('ٹائم')) {
+          const now = new Date().toLocaleString('ur-PK', { dateStyle: 'full', timeStyle: 'short' });
+          return `اس وقت تاریخ اور وقت یہ ہے: ${now}`;
+        }
+        if (input.includes('دلچسپ') || input.includes('شعر') || input.includes('لطیفہ')) {
+          return 'دلچسپ بات: شہد واحد قدرتی غذا ہے جو ہزاروں سال تک خراب نہیں ہوتی! اگر آپ چاہیں تو میں مزید دلچسپ معلومات بھی بتا سکتا ہوں۔';
+        }
+        return `آپ کا پیغام موصول ہوا: "${input}"۔ میں فی الحال ڈیمو موڈ میں ہوں۔ حقیقی AI جوابات کے لیے آپ میرے JavaScript کوڈ میں اپنا API Key شامل کر سکتے ہیں۔`;
+      }
+
+      // English responses
+      if (lower.includes('salam') || lower.includes('hello') || lower.includes('hi')) {
+        return 'Wa Alaikum Assalam! Hello! How can Najeeb AI assist you today?';
+      }
+      if (lower.includes('who are you') || lower.includes('your name')) {
+        return 'I am Najeeb AI, a mobile-friendly bilingual AI assistant designed with a sleek blue and black interface and full Urdu support.';
+      }
+      if (lower.includes('time') || lower.includes('date')) {
+        return `Current date and time: ${new Date().toLocaleString()}`;
+      }
+      if (lower.includes('fact') || lower.includes('fun')) {
+        return 'Fun fact: Octopuses have three hearts and blue blood!';
+      }
+      return `You said: "${input}". I am currently running in offline demo mode. To enable live AI responses, connect the getBotResponse() function to your preferred AI API.`;
+    }
+
+    async function handleSendMessage(rawText) {
+      const text = rawText.trim();
+      if (!text) return;
+
+      appendMessage(text, 'user');
+      userInput.value = '';
+      showTypingIndicator();
+
+      // Simulate natural AI thinking delay
+      setTimeout(async () => {
+        const reply = await getBotResponse(text);
+        removeTypingIndicator();
+        appendMessage(reply, 'bot');
+      }, 650);
+    }
+
+    chatForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      handleSendMessage(userInput.value);
+    });
+
+    langToggle.addEventListener('click', () => {
+      currentLang = currentLang === 'en' ? 'ur' : 'en';
+      applyLanguageUI();
+      appendMessage(uiText[currentLang].welcome, 'bot');
+    });
+
+    // Initialize app
+    applyLanguageUI();
+    appendMessage(uiText.en.welcome, 'bot');
+  </script>
+</body>
+</html>

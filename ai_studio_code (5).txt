@@ -1,0 +1,42 @@
+# Meridian Agent — Gemini Chatbot & Autonomous AI System
+
+Meridian Agent combines a **multilingual Google Gemini Flash chatbot** (Urdu, Hindi, and English) with a modular **Autonomous AI Agent Workbench**, built with **React**, **TypeScript**, **Node.js / Express**, and the official **`@google/genai`** SDK.
+
+---
+
+## Project Architecture
+
+```text
+├── server.ts                        # Express HTTP server + Vite dev / production static serving
+├── shared/
+│   └── types.ts                     # Portable TypeScript types shared across backend, frontend & Android
+├── server/
+│   ├── config/
+│   │   └── env.ts                   # Environment variable configuration (GEMINI_API_KEY server-side only)
+│   ├── chat/
+│   │   └── chatService.ts           # Multilingual Gemini Flash chat service (Urdu / Hindi / English)
+│   ├── providers/
+│   │   ├── base.ts                  # Unified LLMProvider interface
+│   │   └── geminiProvider.ts        # Official @google/genai provider (hybrid search + tools + thinkingLevel)
+│   ├── router/
+│   │   └── modelRouter.ts           # Gemini task classifier & policy router
+│   ├── tools/
+│   │   ├── types.ts                 # Modular AgentTool interface
+│   │   ├── registry.ts              # Gemini FunctionDeclaration registry & safe execution dispatch
+│   │   ├── webSearchTool.ts         # Real-time web search via Gemini Google Search grounding
+│   │   ├── fetchUrlTool.ts          # SSRF-guarded webpage text extraction
+│   │   ├── publicApiTool.ts         # SSRF-guarded JSON REST API caller
+│   │   ├── mathTool.ts              # Deterministic expression evaluator
+│   │   ├── datetimeTool.ts          # Timezone-aware UTC/local clock
+│   │   ├── dataAnalysisTool.ts      # Descriptive statistics & group-by aggregations
+│   │   └── reportTool.ts            # Structured Markdown deliverable artifact generator
+│   ├── utils/
+│   │   ├── ssrf.ts                  # Loopback, private IP & metadata SSRF protection
+│   │   └── safeMath.ts              # Recursive-descent math parser (no eval)
+│   ├── agent/
+│   │   └── engine.ts                # Multi-step ReAct agent execution loop + SSE emitter
+│   └── routes/
+│       └── agentRoutes.ts           # /api/chat & /api/agent/* REST, SSE & Android export endpoints
+└── src/                             # React 19 + Tailwind CSS frontend
+    ├── services/agentApi.ts         # Frontend REST & SSE client
+    └── components/                  # ChatView, WorkbenchView, ToolsRegistryView, ModelRouterView, AndroidExportView
